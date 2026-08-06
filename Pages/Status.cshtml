@@ -1,0 +1,56 @@
+@page "{jobId}"
+@model StatusModel
+@using LibreOfficeToPdf.Services
+@{
+    ViewData["Title"] = "處理狀態";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<noscript>
+    <meta http-equiv="refresh" content="3" />
+</noscript>
+
+<div id="status-panel" data-job-id="@Model.JobId" data-status="@Model.Job?.Status">
+    @if (Model.Job!.Status == JobStatus.Queued || Model.Job.Status == JobStatus.Processing)
+    {
+        <p class="text-muted">您的申請正在處理中，請稍候，此頁面會自動更新……</p>
+    }
+    else if (Model.Job.Status == JobStatus.Completed)
+    {
+        <p class="text-success">PDF 已產生完成。</p>
+        <a class="btn btn-primary" href="@Url.Page("/Status", "Download", new { jobId = Model.JobId })">下載 PDF</a>
+    }
+    else if (Model.Job.Status == JobStatus.Failed)
+    {
+        <p class="text-danger">@Model.Job.ErrorMessage</p>
+        <a class="btn btn-secondary" asp-page="/Index">返回表單重新送出</a>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var panel = document.getElementById('status-panel');
+            var status = panel.dataset.status;
+            if (status !== 'Queued' && status !== 'Processing') return;
+
+            var jobId = panel.dataset.jobId;
+            var pollUrl = '@Url.Page("/Status", "Poll", new { jobId = Model.JobId })';
+
+            var timer = setInterval(function () {
+                fetch(pollUrl, { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); })
+                    .then(function (data) {
+                        if (data.status === 'Completed' || data.status === 'Failed') {
+                            clearInterval(timer);
+                            window.location.reload();
+                        }
+                    })
+                    .catch(function () {
+                        clearInterval(timer);
+                    });
+            }, 1500);
+        })();
+    </script>
+}

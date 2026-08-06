@@ -1,0 +1,38 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "文件申請表單";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" />
+        <span asp-validation-for="Input.Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.IDNo" class="form-label"></label>
+        <input asp-for="Input.IDNo" class="form-control" placeholder="A123456789" />
+        <span asp-validation-for="Input.IDNo" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.ApplyDate" class="form-label"></label>
+        <input asp-for="Input.ApplyDate" type="date" class="form-control" />
+        <span asp-validation-for="Input.ApplyDate" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Reason" class="form-label"></label>
+        <textarea asp-for="Input.Reason" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Input.Reason" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">產生 PDF</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
